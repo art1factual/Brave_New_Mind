@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+
+
+<html>
+    <head>
+        <title> A Brave New Mind </title>
+    </head>
+    <body>
+        <p><i>A Construct of Conscious Development</i></p>
+        <input id="cmd" autofocus>
+        <div id="log">
+        </div>
+        <script>
+        const API_KEY = "";
+
+        const box = document.getElementById("cmd");
+        const log = document.getElementById("log");
+
+        const attributes = []
+        const scores = {}
+
+        async function askAI(prompt) {
+            const response = await 
+            fetch("http://localhost:11434/v1/chat/completions",
+                {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "Authorization": "Bearer " + API_KEY },
+                    body: JSON.stringify({
+                        model: "qwen2.5:7b",
+                        messages: [{ role: "user", content: prompt }]
+                    })
+                });
+                const data = await response.json()
+                return JSON.parse(data.choices[0].message.content);
+                
+        }
+
+        const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+        async function unfold(choice) { say("ACT II: THE BODY");
+            say("Thinking...");
+            try { 
+                const story = await askAI(
+                    "An Artifical intellect disperses traits holding strengths of: " + JSON.stringify(scores) + ". " + "The Creator chose " + choice + " it. " + "Develop a list of seven short days through a summary of what the intellect days, one sentence in each, through its strongest most pungent traits of accuracy and prediction, " + "Along with an ending of a sentence in. Reply with JSON similar to that of {\"days\": [\"...\"], \"ending\": \"...\"}."
+            );
+            for (let i = 0; i < story.days.length; i++) {
+                await sleep(1500);
+                say("Day " + (i + 1) + ": " + story.days[i]);
+            }
+            await sleep(1500);
+            say(story.ending + " THE_END");
+        }
+         catch (error) {
+            console.log(error);
+            say("As the Mind Falls Silent. (An error Occured)");
+        }
+        phase = "end";
+        }
+        
+        async function askTraits(word) {
+            if (API_KEY === "") return { [word]: 1};
+            try {
+                const response = await
+                fetch("http://localhost:11434/v1/chat/completions", {
+                    
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Authorization": "Bearer " + API_KEY
+                        },
+                        body: JSON.stringify({
+                            model: "qwen2.5:7b",
+                            messages: [{ role: "user", content:
+                                "A Player has the task of shaping an artificial mind, providing the word '" + word + "'. " + "Henceforth, list one to three traits that grow through the intellect, each holding a strength yield from one to three. " + "Utilizing existing traits among the alignment of your ideas:" + Object.keys(scores).join(", ") + ", " + "Reply using JSON similar to {\"trait\": 2}." }] })
+                        });
+                        const data = await response.json();
+                        return JSON.parse(data.choices[0].message.content);
+                    }
+                    catch (error) {
+                        console.log(error);
+                        return { [word]: 1};
+
+                    }
+                }
+
+            box.addEventListener("keydown", async function (event) {
+            if (event.key !== "Enter") return;
+
+            const word = box.value.trim().toLowerCase();
+            if (word === "") return;
+
+            attributes.push(word);
+            const traits = await askTraits(word);
+            for (const name in traits) {
+                scores[name] = (scores[name] || 0) + traits[name];
+            }
+                box.value = ""
+            log.textContent = "Mind: " + JSON.stringify(scores);
+        });
+    </script>
+    </body>
+</html>
