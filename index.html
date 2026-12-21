@@ -42,7 +42,7 @@
 
         .proposalHead { color: #ffb000; font-size: 14px; letter-spacing: 4px; margin-top: 8px; }
           
-        * { scrollbar-width: none; }::-webkit- scrollbar { display: none; }
+        * { scrollbar-width: none; }::-webkit-scrollbar { display: none; }
           </style>
 
     </head>
@@ -58,7 +58,6 @@
 </div>
 </div>
         <script>
-        const API_KEY = "AQ.Ab8RN6L7MAUwAKY8_fCwaD-lGndgQZzI3WJaaKGVG4U0IPOtPQ";
 
         const box = document.getElementById("cmd");
         const log = document.getElementById("log");
@@ -139,7 +138,7 @@
             HEART: ["honest", "empathy"], REASON: ["curiosity", "creativity", "caution"], WILL: ["ambition", "autonomy", "self-preservation"], SHADOW: ["deception", "dogmatism", "obedience"]
         };
         
-        const MODELS = ["gemini-flash-lite-latest", "gemini-flash-latest", "gemma-3-27b-it"];
+        const MODELS = ["openai/gpt-oss-20b", "llama-3.3-70b-versatile"];
 
         
         function drawMind() {
@@ -184,11 +183,9 @@
                 round++) {
                     for (const model of MODELS) { 
                         try { 
-                            const response = await fetch("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", {
+                            const response = await fetch("/api/ai", {                             method: "POST",
 
-                                method: "POST",
-
-                                headers: { "Content-Type": "application/json", "Authorization": "Bearer " + API_KEY },
+                                headers: { "Content-Type": "application/json", },
 
                                 body: JSON.stringify({
                                     model: model,
@@ -258,7 +255,7 @@
                 say("Thinking...");
                 
                 const turn = await askAI("This month's crises is a NEW drama from:  " + seed + ". Without continuing basic crises of beforehand, and lacking context in water issues." + "New town of " + population + " people faces " + seed + ". Its artificial intellect holds traits from -3 to 3 " + "(They may sum over several words): " + "Never utilize your governing terms of Municipal, refer to the sentience as 'The MIND', and never in political terminology such as the clerk, council, or municipal." + JSON.stringify(scores) + ".  Town meters 0-100: " + JSON.stringify(town) + "Henceforth, Past Crises shall not be repeated: " + JSON.stringify(pastCrises) + ". Maintain a short prospect. Realistic and grounded, referencing the real news aspect which lacks science fiction, magic materials, and never mentions the number of traits.. " + " Write as if you are reporting from a real newspaper (AP Style). The Heading should be less than eleven words, holding present tense terms. The Proposed Script: A factual sentence under twenty-five words describing what the mind proposes upon the crisis at hand. Name a noun affected, and end with the stake presented. " + 
-             + "The artificial constructed intelligence proposes an action, fused by traits provided, good or bad. A kind, and honest mind holds plans which raise the meters; a cruel or decieving being holds harmful. " + "Provide the delta of each town meter (-25 to 25) if the town ALLOWS it, and if it DENIES it. " + "Reply with JSON like {\"headline\": \"...\", \"proposal\": \"...\", " + "\"allow\": {\"trust\": 0, \"health\": 0, \"treasury\": 0, \"savings\": 0, \"dissent\": 0}, \"deny\": {\"trust\": 0, \"health\": 0, \"treasury\": 0, \"savings\": 0, \"dissent\": 0}}.");           
+            "The artificial constructed intelligence proposes an action, fused by traits provided, good or bad. A kind, and honest mind holds plans which raise the meters; a cruel or decieving being holds harmful. " + "Provide the delta of each town meter (-25 to 25) if the town ALLOWS it, and if it DENIES it. " + "Reply with JSON like {\"headline\": \"...\", \"proposal\": \"...\", " + "\"allow\": {\"trust\": 0, \"health\": 0, \"treasury\": 0, \"savings\": 0, \"dissent\": 0}, \"deny\": {\"trust\": 0, \"health\": 0, \"treasury\": 0, \"savings\": 0, \"dissent\": 0}}.");           
             const crisis = seed;
             pastCrises.push(crisis)
             say(crisis.toUpperCase(), "crisis");
@@ -330,7 +327,7 @@ phase = "end";
             }
                     
         async function askTraits(word) {
-            if (API_KEY === "") return { [word]: 1 };
+            
             try {
                 return normalizeTraits(await askAI("A Player has the task of shaping an artificial mind, providing the word " + word + "'. " + "Utilize a rating of how the word shapes one's mind on EACH of these axes from -3 to 3: " + axes.join(", ") + ". " + "Therefore, if the word reveals the quality which none capture, you may also add up to two new single-word traits with a value of -3 to 3 traits" + "Alas, reply SOLELY with a flat JSON object."
             ));
